@@ -1,0 +1,13 @@
+CREATE TABLE public.profiles (id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE, username text, birthday date, email text, provider text DEFAULT 'google', completed boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now(), CONSTRAINT username_format CHECK (username IS NULL OR username ~ '^[A-Za-z0-9_]{3,20}$'));
+CREATE UNIQUE INDEX profiles_username_unique ON public.profiles (lower(username));
+GRANT SELECT ON public.profiles TO authenticated;
+GRANT ALL ON public.profiles TO service_role;
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+CREATE POLICY profiles_read_own ON public.profiles FOR SELECT TO authenticated USING (auth.uid() = id);
+CREATE FUNCTION public.validate_profile_birthday() RETURNS trigger LANGUAGE plpgsql SET search_path = public AS $$ BEGIN IF NEW.birthday IS NOT NULL AND (NEW.birthday < DATE '1920-01-01' OR NEW.birthday > (CURRENT_DATE - INTERVAL '13 years')::date) THEN RAISE EXCEPTION 'You must be 13 or older to use ValuLoop.'; END IF; RETURN NEW; END $$;
+CREATE TRIGGER profile_birthday BEFORE INSERT OR UPDATE ON public.profiles FOR EACH ROW EXECUTE FUNCTION public.validate_profile_birthday();
+CREATE FUNCTION public.create_account_profile() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$ BEGIN INSERT INTO public.profiles(id, email) VALUES (NEW.id, NEW.email); RETURN NEW; END $$;
+CREATE TRIGGER create_account_profile AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION public.create_account_profile();
+CREATE TABLE public.app_user_connections (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE, connector_id text NOT NULL, connection_key_ciphertext text NOT NULL, email text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(), UNIQUE(user_id, connector_id));
+GRANT ALL ON public.app_user_connections TO service_role;
+ALTER TABLE public.app_user_connections ENABLE ROW LEVEL SECURITY;

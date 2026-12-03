@@ -1,0 +1,5 @@
+ALTER TABLE public.subscriptions ADD COLUMN must_keep boolean NOT NULL DEFAULT false, ADD COLUMN context_purposes text[] NOT NULL DEFAULT '{}', ADD COLUMN user_decision text CHECK(user_decision IN ('keep','downgrade','pause','cancel')), ADD COLUMN decision_at timestamptz, ADD COLUMN recommendation_updated_at timestamptz;
+CREATE TABLE public.plan_prices (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), merchant text NOT NULL, plan_name text NOT NULL, amount integer NOT NULL CHECK(amount>=0), currency text NOT NULL, billing_period text NOT NULL DEFAULT 'monthly', region text NOT NULL DEFAULT 'US', source_url text NOT NULL, checked_at timestamptz NOT NULL DEFAULT now(), UNIQUE(merchant,plan_name,region,currency));
+GRANT SELECT ON public.plan_prices TO authenticated; GRANT ALL ON public.plan_prices TO service_role;
+ALTER TABLE public.plan_prices ENABLE ROW LEVEL SECURITY;
+CREATE POLICY signed_in_price_reference ON public.plan_prices FOR SELECT TO authenticated USING(true);

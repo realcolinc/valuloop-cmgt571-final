@@ -1,0 +1,18 @@
+import {test,expect} from 'bun:test';
+import {receiptPresentation} from './receipt-presentation';
+import {subscriptionActionStatus,confirmedSavings,type ActionRecord} from './action-rules';
+import {recoveryAttempt,settlesRecovery,type RecoveryMarker} from './action-recovery';
+const sub={id:'00000000-0000-4000-8000-000000000002',user_id:'00000000-0000-4000-8000-000000000001'};
+test('Claude first receipt and payment use the exact scoped preset',()=>{expect(receiptPresentation(sub)?.firstReceipt).toBe('2026-08-27');expect(receiptPresentation(sub)?.payment).toBe('PayPal');});
+test('Claude entries contain exactly three monthly $20 PayPal entries newest first',()=>expect(receiptPresentation(sub)?.entries).toEqual(['2026-10-27','2026-09-27','2026-08-27'].map(date=>({date,amount:2000,currency:'USD',payment:'PayPal'}))));
+test('presets cannot apply to another owner or subscription',()=>{expect(receiptPresentation({...sub,user_id:'other'})).toBe(null);expect(receiptPresentation({...sub,id:'other'})).toBe(null);});
+const action:ActionRecord={id:'attempt',subscription_id:sub.id,kind:'cancel',state:'pending',reported_at:null,confirmation_year:null,effective_date:'2026-11-18',access_end_date:null,pause_end_date:null,resumed_date:null,original_amount:2000,original_currency:'USD',original_billing_period:'monthly',original_period_days:null,original_next_charge_date:'2026-11-27',new_amount:null,new_billing_period:null,new_period_days:null,new_next_charge_date:null};
+test('no action remains subscribed',()=>expect(subscriptionActionStatus([],sub.id)).toBe('Subscribed'));
+test('provider opening or Not yet leaves pending subscribed without savings',()=>{expect(subscriptionActionStatus([action],sub.id)).toBe('Subscribed');expect(confirmedSavings([action],2026).totals.size).toBe(0);});
+test('keeping unfinished action leaves subscribed without savings',()=>{expect(subscriptionActionStatus([{...action,state:'kept'}],sub.id)).toBe('Subscribed');expect(confirmedSavings([{...action,state:'kept'}],2026).totals.size).toBe(0);});
+test('successfully reported cancellation changes status and existing savings',()=>{const reported={...action,state:'reported',reported_at:'2026-11-18T00:00:00Z',confirmation_year:2026};expect(subscriptionActionStatus([reported],sub.id)).toBe('Cancellation reported by you');expect(confirmedSavings([reported],2026).totals.get('USD')).toBe(4000);});
+test('keeping a later attempt does not reverse reported cancellation',()=>expect(subscriptionActionStatus([{...action,state:'reported',reported_at:'2026-11-18T00:00:00Z'},{...action,id:'later',state:'kept'}],sub.id)).toBe('Cancellation reported by you'));
+test('only saved explicit resolutions settle durable recovery, never Not yet or dialog display',()=>{for(const operation of ['start','not_yet','display','dismiss'])expect(settlesRecovery(operation)).toBe(false);for(const operation of ['report','keep','correct','resume','update'])expect(settlesRecovery(operation)).toBe(true);});
+const marker:RecoveryMarker={owner:sub.user_id,subscription:sub.id,kind:'cancel',attempt:'attempt',at:'2026-11-18T00:00:00Z'};
+test('recovery never binds an older completed or another subscription attempt',()=>{expect(recoveryAttempt(marker,[{...action,id:'older',state:'reported'},{...action,subscription_id:'other'}])).toBe(undefined);expect(recoveryAttempt(marker,[action])?.id).toBe('attempt');});
+test('resolved recovery is identified without starting a new attempt',()=>expect(recoveryAttempt(marker,[{...action,state:'kept'}])?.state).toBe('kept'));

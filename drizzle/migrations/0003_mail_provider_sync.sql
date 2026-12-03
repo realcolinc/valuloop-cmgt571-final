@@ -1,0 +1,16 @@
+CREATE TABLE public.mail_sync_state (user_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE, connector_id text NOT NULL CHECK (connector_id IN ('google_mail','microsoft_outlook')), last_synced_at timestamptz, phase text NOT NULL DEFAULT 'idle', processed integer NOT NULL DEFAULT 0, total integer NOT NULL DEFAULT 0, pending_ids jsonb NOT NULL DEFAULT '[]', reconnect_required boolean NOT NULL DEFAULT false, locked_until timestamptz, error text, updated_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(user_id,connector_id));
+GRANT ALL ON public.mail_sync_state TO service_role;
+ALTER TABLE public.mail_sync_state ENABLE ROW LEVEL SECURITY;
+INSERT INTO public.mail_sync_state SELECT user_id,'google_mail',last_synced_at,phase,processed,total,pending_ids,reconnect_required,locked_until,error,updated_at FROM public.gmail_sync_state;
+CREATE TABLE public.mail_processed_messages (user_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE, connector_id text NOT NULL, message_id text NOT NULL, processed_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(user_id,connector_id,message_id));
+GRANT ALL ON public.mail_processed_messages TO service_role;
+ALTER TABLE public.mail_processed_messages ENABLE ROW LEVEL SECURITY;
+INSERT INTO public.mail_processed_messages SELECT user_id,'google_mail',message_id,processed_at FROM public.gmail_processed_messages;
+CREATE FUNCTION public.claim_mail_sync(p_user_id uuid,p_connector_id text) RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN INSERT INTO public.mail_sync_state(user_id,connector_id) VALUES(p_user_id,p_connector_id) ON CONFLICT DO NOTHING; UPDATE public.mail_sync_state SET locked_until=now()+interval '5 minutes' WHERE user_id=p_user_id AND connector_id=p_connector_id AND (locked_until IS NULL OR locked_until<now()); RETURN FOUND; END; $$;
+REVOKE ALL ON FUNCTION public.claim_mail_sync(uuid,text) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.claim_mail_sync(uuid,text) TO service_role;
+CREATE TABLE public.mail_oauth_attempts (state uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE, connector_id text NOT NULL, expected_email text NOT NULL, expires_at timestamptz NOT NULL DEFAULT now()+interval '10 minutes');
+GRANT ALL ON public.mail_oauth_attempts TO service_role;
+ALTER TABLE public.mail_oauth_attempts ENABLE ROW LEVEL SECURITY;
+COMMENT ON TABLE public.gmail_sync_state IS 'Deprecated: mail_sync_state separates providers';
+COMMENT ON TABLE public.gmail_processed_messages IS 'Deprecated: mail_processed_messages separates providers';

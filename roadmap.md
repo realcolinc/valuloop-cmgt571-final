@@ -1,0 +1,36 @@
+# Roadmap
+- [x] Apply the three Dashboard-only filters, monthly category bars, and selected insights; 50 tests passed and signed-in Home's full list is unchanged. Exact requested populated totals cannot be checked in the requesting account, which has four needs-review records and no active subscriptions.
+- [x] Replace Dashboard-only demo values with read-only receipt totals and deterministic insights; update only the specified Profile account list; 45 tests passed and signed-in desktop/phone list/detail/Profile navigation verified (current account has no active subscriptions or dated priced receipts).
+- [x] Apply scoped Claude presentation presets and separate subscribed status from unfinished actions; retain durable return markers and exact attempts; 80 tests and public desktop/phone checks passed.
+- [ ] Verify latest Claude chat/evidence and normal/fast/reload provider returns signed-in; blocked because requesting user has no matching app session. Sign in in preview.
+- [x] Add persisted actual first-receipt dates; inspected saved Claude evidence and withheld November forwarding date.
+- [ ] Link genuine August 27 Claude receipt; blocked because saved excerpts contain no August invoice evidence and authenticated mailbox access is unavailable.
+- [x] Unify owner/canonical change progress, all decision outcomes, and durable provider-return recovery.
+- [x] Replace Home estimates and Money mock savings with confirmation-year scheduled-charge calculations; 69 tests and public desktop/phone checks passed, limits documented.
+- [ ] Verify authenticated change outcomes, PayPal return/reload, and saved Money readback; blocked because requester has no matching app account/session.
+- [x] Add saved-data chat follow-ups that open existing receipt details.
+- [x] Add owner-persisted cancellation progress, provider redirect and return outcomes with annual savings.
+- [x] Verify rules (43 passing tests), current compilation and public desktop/phone rendering; document preservation and limitations.
+- [ ] Verify signed-in chat → Claude and Home → Spotify cancellation/outcome flows; blocked because requester has no matching app account and cannot mint another owner's session. Sign in in preview.
+- [x] Add saved context, deterministic price-based recommendations and approved decisions only to YouTube Premium, Claude Pro and Spotify details.
+- [x] Add official Claude/Spotify logos and verify saved context, decisions and unchanged Home.
+- [x] Sweep receipt naming, evidence aliases, review saves and scheduled sync for the same rules; preserve closed records. Home/pin/evidence verified; mailbox re-scan and scheduled execution read in code only.
+- [x] Merge duplicate receipt subscriptions and preserve evidence; normalize Lovable and bilibili names.
+- [x] Add owner-saved pins and date-sorted three-row Home selection; pin the requested Spotify and verify.
+- [x] Preserve Home layout and add receipt-backed subscription detail, payment plans and 14-day insights; real saved Spotify detail/evidence verified on desktop and phone.
+- [x] Extend deterministic receipt detection; 28 tests passed and saved receipt results inspected.
+- [ ] Re-scan connected accounts and verify new detections; blocked because requesting user's Gmail and Outlook are both disconnected. Reconnect in Profile.
+- [x] Add live email-provider buttons and Microsoft sign-in with preserved signup fields.
+- [x] Add private Outlook receipt syncing, dual-account controls, re-scan and cross-account duplicate review.
+- [x] Verify provider rules, account screens, signed-in connection form and live Outlook search.
+- [ ] Verify runtime Outlook consent and receipt readback; the app account currently has no connected mailbox.
+- [x] Billing Source feature (billed through / detected from / next charge, manage modal, unknown source, why-this-source)
+- [x] Replace fictional merchants with real-world mock dataset (11 subs = $315.75/mo, potential $2,615.64, ChatGPT Pro renewal, overlap insights, chat questions, disclosure)
+- [x] Billing & Management v2 (Managed through / Payment detected on, new dataset, modal copy, unknown-state checklist, billing chat questions)
+- [x] Part A: Cloud account and Gmail connection implementation; signup form, age rules and public preview verified; no email sync.
+- [x] Part A: existing signed-in account and saved Gmail handle verified in preview; no forced disconnect of the user's connection.
+- [x] Part B: owner-only subscription/evidence storage, bounded Gmail sync, deterministic parsing and AI fallback.
+- [x] Part B: real Home totals, evidence, review/edit/exclude, duplicates and Profile sync controls; real receipt sync completed and evidence/edit forms checked.
+- [x] Part B: daily eligibility with ten-minute continuation schedule configured; actual scheduled execution requires publishing the new callback.
+
+- [x] Restore reference Home layout with real Gmail values and Coming soon savings; signed-in Home, View all, chat entry and phone layout verified.

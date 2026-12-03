@@ -1,0 +1,3 @@
+ALTER TABLE public.subscriptions ADD COLUMN category text, ADD COLUMN record_kind text NOT NULL DEFAULT 'subscription' CHECK(record_kind IN ('subscription','payment_plan')), ADD COLUMN period_days integer CHECK(period_days > 0), ADD COLUMN remaining_balance integer CHECK(remaining_balance >= 0), ADD COLUMN previous_amount integer CHECK(previous_amount >= 0), ADD COLUMN payment_method text;
+ALTER TABLE public.subscription_evidence ADD COLUMN receipt_amount integer CHECK(receipt_amount >= 0), ADD COLUMN receipt_currency text, ADD COLUMN account_email text, ADD COLUMN connector_id text;
+COMMENT ON COLUMN public.subscriptions.payment_method IS 'Only receipt-supported card brand and last four digits; never full card numbers';
